@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memo Game</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; background-color: #f0f0f0; }
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 100px); /* Ajustado para 4 colunas */
+            gap: 10px;
+        }
+        .card {
+            width: 100px;
+            height: 100px;
+            background: #2b1e66;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 2em;
+            border-radius: 8px;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="grid" id="game"></div>
+
+<script>
+    // Removi o ícone extra para ter pares (total 8 cartas)
+    const icones = ['🐌','🐌','🧐','🧐','🤠','🤠','👺','👺'];
+    const gradeJogo = document.getElementById('game');
+    let cartasViradas = [];
+
+    // 1. Embaralha o array
+    icones.sort(() => Math.random() - 0.5);
+
+    // 2. Cria os cards usando forEach
+    icones.forEach(icone => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.dataset.valor = icone; // Define o valor escondido
+        div.textContent = '';      // Começa vazio
+
+        div.onclick = function() {
+            // Só permite clicar se tiver menos de 2 cartas viradas E se a carta clicada não for a mesma já virada
+            if (cartasViradas.length < 2 && !this.textContent) {
+                this.textContent = this.dataset.valor;
+                cartasViradas.push(this);
+                
+                if (cartasViradas.length === 2) {
+                    setTimeout(() => {
+                        const [carta1, carta2] = cartasViradas;
+
+                        // Se os ícones forem diferentes, "vira" de volta (limpa o texto)
+                        if (carta1.dataset.valor !== carta2.dataset.valor) {
+                            carta1.textContent = '';
+                            carta2.textContent = '';
+                        }
+                        
+                        // Esvazia o array para a próxima jogada
+                        cartasViradas = [];
+                    }, 800);
+                }
+            }
+        };
+        gradeJogo.appendChild(div);
+    });
+</script>
+</body>
+</html>
